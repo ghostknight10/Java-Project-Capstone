@@ -1,3 +1,3 @@
-public class BorrowLimitExceededException {
+public class BorrowLimitExceededException extends LibraryException {
     
 }

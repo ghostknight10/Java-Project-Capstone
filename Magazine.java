@@ -1,3 +1,11 @@
-public class Magazine extends LibraryItem{
-    
+public class Magazine extends LibraryItem implements Borrowable{
+    private String issue;
+
+    public boolean isBorrowable(){
+
+    }
+
+    public int getFineRate(){
+
+    }
 }

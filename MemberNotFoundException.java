@@ -1,3 +1,3 @@
-public class MemberNotFoundException {
+public class MemberNotFoundException extends LibraryException {
     
 }

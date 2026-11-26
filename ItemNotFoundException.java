@@ -1,3 +1,3 @@
-public class ItemNotFoundException {
+public class ItemNotFoundException extends LibraryException {
     
 }

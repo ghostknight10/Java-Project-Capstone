@@ -1,3 +1,3 @@
-public class ItemNotAvailableException {
+public class ItemNotAvailableException extends LibraryException {
     
 }

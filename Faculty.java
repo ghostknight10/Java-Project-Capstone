@@ -1,3 +1,9 @@
-public class Faculty {
-    
+public class Faculty extends Member {
+    public int maxItems(){
+
+    }
+
+    public int loanPeriod(){
+
+    }
 }

@@ -1,3 +1,3 @@
-public class ItemNotOnLoanException {
+public class ItemNotOnLoanException extends LibraryException {
     
 }
