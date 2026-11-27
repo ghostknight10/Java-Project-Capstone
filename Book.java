@@ -1,8 +1,10 @@
 public class Book extends LibraryItem implements Borrowable{
     private String author;
-
-    public boolean isBorrowable(){
-
+    private int lateFee;
+    public Book(String id,String title,String author){
+        super(id,title);
+        this.author = author;
+        this.lateFee = 2;
     }
 
     public int getFineRate(){

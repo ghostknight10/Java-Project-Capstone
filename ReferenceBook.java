@@ -1,7 +1,7 @@
 public class ReferenceBook extends LibraryItem {
     private String author;
-
-    public boolean isBorrowable(){
-
+    public ReferenceBook(String id,String title,String author){
+        super(id, title);
+        this.author = author;
     }
 }

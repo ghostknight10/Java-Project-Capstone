@@ -1,9 +1,7 @@
 public class Staff extends Member {
-    public int maxItems(){
-
-    }
-
-    public int loanPeriod(){
-
+    public Staff(String id,String name){
+        super(id, name);
+        this.loanPeriod = 21;
+        this.maxItems = 4;
     }
 }
