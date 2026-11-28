@@ -7,6 +7,11 @@ public class Magazine extends LibraryItem implements Borrowable{
         this.lateFee = 1;
     }
 
+@Override
+public void borrow() {
+    this.isBorrowed = true;
+}
+
     public int getFineRate(){
 
     }
