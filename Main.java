@@ -14,7 +14,7 @@ public class Main {
         }
         return null;
     }
-
+    static int daysForward = 0;
     public static LibraryItem searchItem(ArrayList<LibraryItem> items,String query){
         for(LibraryItem i : items){
             if(i.id.equals(query)){
@@ -58,14 +58,57 @@ public class Main {
                     if(m.equals(cmd[1])){
                         if(m.numItems < m.maxItems){
                             if(searchItem(allItems,cmd[2]) != null){
-                                borrowedItems.add(searchBorrowedItem(allItems, cmd[2]));
+                                LibraryItem i = searchBorrowedItem(allItems, cmd[2]);
+                                if(m instanceof Student){
+                                    i.borrowedBy = "St";
+                                }
+                                if(m instanceof Faculty){
+                                    i.borrowedBy = "f";
+                                }
+                                if(m instanceof Staff){
+                                    i.borrowedBy = "Sf";
+                                }
+                                borrowedItems.add(i);
                                 m.numItems++;
                             }
                         }
                     }
                 }
             }
-               
+
+            if(cmd[0].equals("RETURN")){
+                LibraryItem lt = searchBorrowedItem(borrowedItems,cmd[1]);
+                if( lt != null){
+                    if(lt.borrowedBy.equals("f")){
+                        if(daysForward >= 30){
+                            System.out.println(String.format("OK fine %d", lt.lateFee(daysForward-30)));
+                        }
+                        else{
+                            System.out.println(String.format("OK fine 0"));
+                        }
+                    }
+
+
+                    if(lt.borrowedBy.equals("St")){
+                        if(daysForward >= 14){
+                            System.out.println(String.format("OK fine %d", lt.lateFee(daysForward-14)));
+                        }
+                        else{
+                            System.out.println(String.format("OK fine 0"));
+                        }
+                    }
+
+                    if(lt.borrowedBy.equals("Sf")){
+                        if(daysForward >= 21){
+                            System.out.println(String.format("OK fine %d", lt.lateFee(daysForward-21)));
+                        }
+                        else{
+                            System.out.println(String.format("OK fine 0"));
+                        }
+                    }
+                }
+            }
+
 
 
             

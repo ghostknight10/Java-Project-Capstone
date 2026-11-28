@@ -7,7 +7,7 @@ public class Book extends LibraryItem implements Borrowable{
         this.lateFee = 2;
     }
 
-    public int getFineRate(){
-
+    public int lateFee(int extraDays){
+        return lateFee*extraDays;
     }
 }
