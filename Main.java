@@ -41,6 +41,7 @@ public class Main {
             }
             String[] p = line.split("\\|");
             String[] cmd = p[0].split("_");
+            try {
             if(cmd[0].equals("ADD")){
                 if(cmd[1].equals("BOOK")){
                     allItems.add(new Book(p[1],p[2],p[3]));
@@ -71,15 +72,15 @@ public class Main {
                 Member m = searchMember(allMembers, p[1]);
                 LibraryItem item = searchItem(allItems, p[2]);
                 if(m == null){
-                    System.out.println("ERROR member " + p[1] + " not found");
+                    throw new MemberNotFoundException(p[1]);
                 } else if(item == null){
-                    System.out.println("ERROR item " + p[2] + " not found");
+                    throw new ItemNotFoundException(p[2]);
                 } else if(!(item instanceof Borrowable)){
-                    System.out.println("ERROR " + p[2] + " cannot be borrowed");
+                    throw new ItemNotAvailableException(p[2] + " cannot be borrowed");
                 } else if(searchBorrowedItem(borrowedItems, p[2]) != null){
-                    System.out.println("ERROR " + p[2] + " is on loan");
+                    throw new ItemNotAvailableException(p[2] + " is on loan");
                 } else if(m.numItems >= m.maxItems){
-                    System.out.println("ERROR " + p[1] + " has reached the limit of " + m.maxItems);
+                    throw new BorrowLimitExceededException(p[1], m.maxItems);
                 } else {
                     item.borrowedBy = m.id;
                     item.borrowedOn = daysForward;
@@ -94,14 +95,14 @@ public class Main {
                 LibraryItem item = searchItem(allItems, p[1]);
                 LibraryItem lt = searchBorrowedItem(borrowedItems, p[1]);
                 if(item == null){
-                    System.out.println("ERROR item " + p[1] + " not found");
+                    throw new ItemNotFoundException(p[1]);
                 } else if(lt == null){
-                    System.out.println("ERROR " + p[1] + " is not on loan");
+                    throw new ItemNotOnLoanException(p[1]);
                 } else {
                     Member m = searchMember(allMembers, lt.borrowedBy);
                     int dueDay = lt.borrowedOn + m.loanPeriod;
                     int daysLate = Math.max(0, daysForward - dueDay);
-                    int fine = lt.lateFee(daysLate);
+                    int fine = ((Borrowable) lt).lateFee(daysLate);
                     borrowedItems.remove(lt);
                     lt.borrowedBy = null;
                     m.numItems--;
@@ -139,7 +140,7 @@ public class Main {
             if(cmd[0].equals("LOANS")){
                 Member m = searchMember(allMembers, p[1]);
                 if(m == null){
-                    System.out.println("ERROR member " + p[1] + " not found");
+                    throw new MemberNotFoundException(p[1]);
                 } else {
                     borrowedItems.sort(Comparator.comparingInt((LibraryItem a) -> a.borrowedOn)
                         .thenComparing(a -> a.id));
@@ -156,9 +157,60 @@ public class Main {
                 }
             }
 
+            if(cmd[0].equals("OVERDUE")){
+                ArrayList<LibraryItem> overdueItems = new ArrayList<>();
+                for(LibraryItem lt : borrowedItems){
+                    Member m = searchMember(allMembers, lt.borrowedBy);
+                    int dueDay = lt.borrowedOn + m.loanPeriod;
+                    if(daysForward > dueDay){
+                        overdueItems.add(lt);
+                    }
+                }
+                overdueItems.sort(Comparator.comparingInt((LibraryItem a) -> -(daysForward - (a.borrowedOn + searchMember(allMembers, a.borrowedBy).loanPeriod)))
+                    .thenComparing(a -> a.id));
+                if(overdueItems.isEmpty()){
+                    System.out.println("NONE");
+                } else {
+                    for(LibraryItem lt : overdueItems){
+                        Member m = searchMember(allMembers, lt.borrowedBy);
+                        int daysLate = daysForward - (lt.borrowedOn + m.loanPeriod);
+                        int fine = ((Borrowable) lt).lateFee(daysLate);
+                        System.out.println(String.format("%s|%s|%d|%d", lt.id, lt.borrowedBy, daysLate, fine));
+                    }
+                }
+            }
 
-
-            
+            if(cmd[0].equals("INVENTORY")){
+                allItems.sort(Comparator.comparing(a -> a.id));
+                if(allItems.isEmpty()){
+                    System.out.println("NONE");
+                } else {
+                    for(LibraryItem lt : allItems){
+                        String type = "";
+                        if(lt instanceof Book){
+                            type = "BOOK";
+                        }
+                        if(lt instanceof Magazine){
+                            type = "MAGAZINE";
+                        }
+                        if(lt instanceof ReferenceBook){
+                            type = "REFERENCE";
+                        }
+                        String status = "";
+                        if(!(lt instanceof Borrowable)){
+                            status = "NOT_BORROWABLE";
+                        } else if(lt.borrowedBy != null){
+                            status = "ON_LOAN|" + lt.borrowedBy;
+                        } else {
+                            status = "AVAILABLE";
+                        }
+                        System.out.println(String.format("%s|%s|%s", lt.id, type, status));
+                    }
+                }
+            }
+            } catch(LibraryException e){
+                System.out.println("ERROR " + e.getMessage());
+            }
         }
     }
 }

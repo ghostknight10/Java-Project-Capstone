@@ -9,9 +9,4 @@ abstract public class LibraryItem{
         this.id = id;
         this.title = title;
     }
-
-    abstract int lateFee(int extraDays);
-    // public String getTypeName(){
-
-    // }
 }
