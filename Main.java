@@ -106,7 +106,25 @@ public class Main {
                     borrowedItems.remove(lt);
                     lt.borrowedBy = null;
                     m.numItems--;
-                    System.out.println("OK fine " + fine);
+                    Member nextMember = null;
+                    for(int i = 0; i < lt.reservationQueue.size(); i++){
+                        Member candidate = searchMember(allMembers, lt.reservationQueue.get(i));
+                        if(candidate.numItems < candidate.maxItems){
+                            nextMember = candidate;
+                            lt.reservationQueue.remove(i);
+                            break;
+                        }
+                    }
+                    if(nextMember != null){
+                        lt.borrowedBy = nextMember.id;
+                        lt.borrowedOn = daysForward;
+                        borrowedItems.add(lt);
+                        nextMember.numItems++;
+                        int newDueDay = daysForward + nextMember.loanPeriod;
+                        System.out.println("OK fine " + fine + ", issued to " + nextMember.id + " due on day " + newDueDay);
+                    } else {
+                        System.out.println("OK fine " + fine);
+                    }
                 }
             }
 
@@ -208,9 +226,30 @@ public class Main {
                     }
                 }
             }
+            if(cmd[0].equals("RESERVE")){
+                Member m = searchMember(allMembers, p[1]);
+                LibraryItem item = searchItem(allItems, p[2]);
+                if(m == null){
+                    throw new MemberNotFoundException(p[1]);
+                } else if(item == null){
+                    throw new ItemNotFoundException(p[2]);
+                } else if(!(item instanceof Borrowable)){
+                    throw new ItemNotAvailableException(p[2] + " cannot be borrowed");
+                } else if(searchBorrowedItem(borrowedItems, p[2]) == null){
+                    throw new ReservationNotAllowedException(p[2] + " is available");
+                } else if(item.borrowedBy.equals(p[1])){
+                    throw new ReservationNotAllowedException(p[1] + " already has " + p[2]);
+                } else if(item.reservationQueue.contains(p[1])){
+                    throw new ReservationNotAllowedException(p[1] + " already reserved " + p[2]);
+                } else {
+                    item.reservationQueue.add(p[1]);
+                    System.out.println("OK reserved");
+                }
+            }
             } catch(LibraryException e){
                 System.out.println("ERROR " + e.getMessage());
             }
         }
+        input.close();
     }
 }
