@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 
@@ -132,6 +133,26 @@ public class Main {
                 }
                 if(!found){
                     System.out.println("NONE");
+                }
+            }
+
+            if(cmd[0].equals("LOANS")){
+                Member m = searchMember(allMembers, p[1]);
+                if(m == null){
+                    System.out.println("ERROR member " + p[1] + " not found");
+                } else {
+                    borrowedItems.sort(Comparator.comparingInt((LibraryItem a) -> a.borrowedOn)
+                        .thenComparing(a -> a.id));
+                    boolean found = false;
+                    for(LibraryItem lt: borrowedItems){
+                        if(lt.borrowedBy.equals(p[1])){
+                            found = true;
+                            System.out.println(String.format("%s|%s|%d", lt.id, lt.title, lt.borrowedOn + m.loanPeriod));
+                        }
+                    }
+                    if(!found){
+                        System.out.println("NONE");
+                    }
                 }
             }
 

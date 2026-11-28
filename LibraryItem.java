@@ -2,6 +2,7 @@ abstract public class LibraryItem{
     protected String id;
     protected String title;
     public String borrowedBy;
+    public int borrowedOn;
 
 
     public LibraryItem(String id,String title){
