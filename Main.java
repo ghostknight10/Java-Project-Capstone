@@ -23,10 +23,22 @@ public class Main {
         }
         return null;
     }
+    public static Member searchMember(ArrayList<Member> members, String query){
+        for(Member m : members){
+            if(m.id.equals(query)){
+                return m;
+            }
+        }
+        return null;
+    }
     public static void main(String[] args){
         Scanner input  = new Scanner(System.in);
-        while(true){
-            String[] p = input.nextLine().trim().split("|");
+        while(input.hasNextLine()){
+            String line = input.nextLine().trim();
+            if(line.isEmpty()){
+                continue;
+            }
+            String[] p = line.split("\\|");
             String[] cmd = p[0].split("_");
             if(cmd[0].equals("ADD")){
                 if(cmd[1].equals("BOOK")){
@@ -51,61 +63,75 @@ public class Main {
                     if(p[3].equals("FACULTY")){
                         allMembers.add(new Faculty(p[1],p[2]));
                     }
+                    System.out.println("OK");
                 }
             }
             if(cmd[0].equals("BORROW")){
-                for(Member m: allMembers){
-                    if(m.equals(cmd[1])){
-                        if(m.numItems < m.maxItems){
-                            if(searchItem(allItems,cmd[2]) != null){
-                                LibraryItem i = searchBorrowedItem(allItems, cmd[2]);
-                                if(m instanceof Student){
-                                    i.borrowedBy = "St";
-                                }
-                                if(m instanceof Faculty){
-                                    i.borrowedBy = "f";
-                                }
-                                if(m instanceof Staff){
-                                    i.borrowedBy = "Sf";
-                                }
-                                borrowedItems.add(i);
-                                m.numItems++;
-                            }
-                        }
-                    }
+                Member m = searchMember(allMembers, p[1]);
+                LibraryItem item = searchItem(allItems, p[2]);
+                if(m == null){
+                    System.out.println("ERROR member " + p[1] + " not found");
+                } else if(item == null){
+                    System.out.println("ERROR item " + p[2] + " not found");
+                } else if(!(item instanceof Borrowable)){
+                    System.out.println("ERROR " + p[2] + " cannot be borrowed");
+                } else if(searchBorrowedItem(borrowedItems, p[2]) != null){
+                    System.out.println("ERROR " + p[2] + " is on loan");
+                } else if(m.numItems >= m.maxItems){
+                    System.out.println("ERROR " + p[1] + " has reached the limit of " + m.maxItems);
+                } else {
+                    item.borrowedBy = m.id;
+                    item.borrowedOn = daysForward;
+                    borrowedItems.add(item);
+                    m.numItems++;
+                    int dueDay = daysForward + m.loanPeriod;
+                    System.out.println("OK due on day " + dueDay);
                 }
             }
 
             if(cmd[0].equals("RETURN")){
-                LibraryItem lt = searchBorrowedItem(borrowedItems,cmd[1]);
-                if( lt != null){
-                    if(lt.borrowedBy.equals("f")){
-                        if(daysForward >= 30){
-                            System.out.println(String.format("OK fine %d", lt.lateFee(daysForward-30)));
+                LibraryItem item = searchItem(allItems, p[1]);
+                LibraryItem lt = searchBorrowedItem(borrowedItems, p[1]);
+                if(item == null){
+                    System.out.println("ERROR item " + p[1] + " not found");
+                } else if(lt == null){
+                    System.out.println("ERROR " + p[1] + " is not on loan");
+                } else {
+                    Member m = searchMember(allMembers, lt.borrowedBy);
+                    int dueDay = lt.borrowedOn + m.loanPeriod;
+                    int daysLate = Math.max(0, daysForward - dueDay);
+                    int fine = lt.lateFee(daysLate);
+                    borrowedItems.remove(lt);
+                    lt.borrowedBy = null;
+                    m.numItems--;
+                    System.out.println("OK fine " + fine);
+                }
+            }
+
+            if(cmd[0].equals("ADVANCE")){
+                daysForward += Integer.parseInt(p[1]);
+                System.out.println("OK today is day " + daysForward);
+            }
+
+            if(cmd[0].equals("SEARCH")){
+                boolean found = false;
+                allItems.sort((a,b) -> a.title.compareTo(b.title));
+                for(LibraryItem lt : allItems){
+                    if(((lt.title).toLowerCase()).contains(p[1].toLowerCase())){
+                        found = true;
+                        if(lt instanceof Book){
+                            System.out.println(String.format("%s|BOOK|%s",lt.id,lt.title));
                         }
-                        else{
-                            System.out.println(String.format("OK fine 0"));
+                        if(lt instanceof Magazine){
+                            System.out.println(String.format("%s|MAGAZINE|%s",lt.id,lt.title));
+                        }
+                        if(lt instanceof ReferenceBook){
+                            System.out.println(String.format("%s|REFERENCE|%s",lt.id,lt.title));
                         }
                     }
-
-
-                    if(lt.borrowedBy.equals("St")){
-                        if(daysForward >= 14){
-                            System.out.println(String.format("OK fine %d", lt.lateFee(daysForward-14)));
-                        }
-                        else{
-                            System.out.println(String.format("OK fine 0"));
-                        }
-                    }
-
-                    if(lt.borrowedBy.equals("Sf")){
-                        if(daysForward >= 21){
-                            System.out.println(String.format("OK fine %d", lt.lateFee(daysForward-21)));
-                        }
-                        else{
-                            System.out.println(String.format("OK fine 0"));
-                        }
-                    }
+                }
+                if(!found){
+                    System.out.println("NONE");
                 }
             }
 
